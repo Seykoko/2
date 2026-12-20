@@ -1,0 +1,74 @@
+name: Roy Sullivan - segment 1 and final assembly
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/roy-video.yml"
+      - "render.py"
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender, FFmpeg and narration
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender ffmpeg espeak-ng libegl1 libgl1 libxrender1 libxext6 libsm6
+      - name: Render equal 6-second 3D scene
+        env:
+          PART_INDEX: "1"
+        run: |
+          set -euo pipefail
+          blender --background --threads 2 --python render.py
+          test -s render-output/part-1.mp4
+      - name: Save segment 1
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add render-output/part-1.mp4
+          git commit -m "Add rendered Roy Sullivan segment 1" || true
+          git push
+      - name: Wait for all other segments and assemble final MP4
+        run: |
+          set -euo pipefail
+          mkdir -p final-parts
+          cp render-output/part-1.mp4 final-parts/part-1.mp4
+          for attempt in $(seq 1 360); do
+            ready=1
+            for n in 2 3 4 5 6 7 8; do
+              case "$n" in
+                2) repo="Seykoko/4";;
+                3) repo="Seykoko/5";;
+                4) repo="Seykoko/6";;
+                5) repo="Seykoko/8";;
+                6) repo="Seykoko/7";;
+                7) repo="Seykoko/9";;
+                8) repo="Seykoko/10";;
+              esac
+              url="https://raw.githubusercontent.com/${repo}/main/render-output/part-${n}.mp4"
+              if ! curl -fsSL "$url" -o "final-parts/part-${n}.mp4.tmp"; then
+                ready=0
+              else
+                mv "final-parts/part-${n}.mp4.tmp" "final-parts/part-${n}.mp4"
+              fi
+            done
+            if [ "$ready" = "1" ]; then break; fi
+            echo "Waiting for the other segments... $attempt/360"
+            sleep 60
+          done
+          for n in 2 3 4 5 6 7 8; do test -s "final-parts/part-${n}.mp4"; done
+          for n in 1 2 3 4 5 6 7 8; do echo "file 'part-${n}.mp4'" >> final-parts/concat.txt; done
+          ffmpeg -y -f concat -safe 0 -i final-parts/concat.txt -c copy -movflags +faststart The-Man-Lightning-Couldnt-Kill.mp4
+          ffprobe -v error -show_entries format=duration:stream=width,height,r_frame_rate -of default=noprint_wrappers=1 The-Man-Lightning-Couldnt-Kill.mp4
+      - name: Upload final MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: The-Man-Lightning-Couldnt-Kill-FINAL
+          path: The-Man-Lightning-Couldnt-Kill.mp4
+          if-no-files-found: error
+          retention-days: 14
