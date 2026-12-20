@@ -6,8 +6,12 @@ random.seed(42)
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.object.delete(use_global=False)
 scene = bpy.context.scene
-scene.render.engine = "BLENDER_EEVEE"
-scene.eevee.taa_render_samples = 16
+# Support Blender versions with both classic Eevee and Eevee Next.
+scene.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items else "BLENDER_EEVEE"
+if hasattr(scene, "eevee") and hasattr(scene.eevee, "taa_render_samples"):
+    scene.eevee.taa_render_samples = 16
+if hasattr(scene, "eevee") and hasattr(scene.eevee, "taa_samples"):
+    scene.eevee.taa_samples = 16
 scene.frame_start = 1
 scene.frame_end = 10
 scene.render.fps = 1
@@ -16,7 +20,8 @@ scene.render.resolution_x = 1080
 scene.render.resolution_y = 1920
 scene.render.resolution_percentage = 100
 scene.render.image_settings.file_format = "PNG"
-scene.render.image_settings.color_mode = "RGBA"
+scene.render.image_settings.color_mode = "RGB"
+scene.render.image_settings.color_depth = "8"
 os.makedirs("out/frames", exist_ok=True)
 scene.render.filepath = os.path.abspath("out/frames/frame_")
 
