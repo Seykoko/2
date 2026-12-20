@@ -1,0 +1,39 @@
+name: Blender 3D Render 10s 1FPS
+on:
+  push:
+    branches: [main]
+    paths:
+      - "projects/blender-macro-test/**"
+      - ".github/workflows/blender-macro-test.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender and FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender ffmpeg libegl1 libgl1 libxrender1 libxext6 libsm6
+      - name: Render 10 frames at 1080x1920 and 1 FPS
+        run: |
+          set -euo pipefail
+          mkdir -p out/frames
+          blender -b -t 2 --python projects/blender-macro-test/render.py
+          count="$(find out/frames -maxdepth 1 -name 'frame_*.png' | wc -l)"
+          echo "Rendered frames: $count"
+          test "$count" -eq 10
+          ffmpeg -y -framerate 1 -i out/frames/frame_%04d.png -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -r 1 -t 10 out/blender-macro-10s-1080p1.mp4
+          test -s out/blender-macro-10s-1080p1.mp4
+          ffprobe -v error -show_entries format=duration -show_entries stream=r_frame_rate,nb_frames,width,height -of default=noprint_wrappers=1 out/blender-macro-10s-1080p1.mp4
+      - name: Upload MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: blender-3d-macro-10s-1080p1
+          path: out/blender-macro-10s-1080p1.mp4
+          if-no-files-found: error
+          retention-days: 14
