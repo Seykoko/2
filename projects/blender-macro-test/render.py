@@ -66,5 +66,5 @@ for f in [1,60,120,180,240]:
 def area(name,loc,power,size,color):
  bpy.ops.object.light_add(type="AREA",location=loc); l=bpy.context.object; l.name=name; l.data.energy=power; l.data.shape="DISK"; l.data.size=size; l.data.color=color; l.rotation_euler=(Vector((0,0,1))-l.location).to_track_quat("-Z","Y").to_euler()
 area("Warm key",(-4,-5,6),900,4,(1,.72,.52)); area("Cool fill",(4,-3,3),650,3,(.48,.68,1)); area("Rim",(0,3,5),1100,3,(.3,.55,1))
-scene.world.color=(.035,.035,.035); scene.view_settings.view_transform="Standard"; scene.view_settings.look="AgX - Medium High Contrast"
+scene.world.color=(.035,.035,.035); scene.view_settings.view_transform="Standard"; scene.view_settings.look="Medium High Contrast"
 scene.frame_set(1); bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath("out/cinematic-human.blend")); bpy.ops.render.render(animation=True)
