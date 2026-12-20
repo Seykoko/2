@@ -1,5 +1,5 @@
-name: Blender 3D Render 10s 1FPS
-run-name: Render 10s vertical test
+name: Cinematic Human 3D Animation
+run-name: Zack-style 3D character animation test
 on:
   push:
     branches: [main]
@@ -9,7 +9,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-  actions: read
 jobs:
   render:
     runs-on: ubuntu-latest
@@ -20,7 +19,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y blender ffmpeg libegl1 libgl1 libxrender1 libxext6 libsm6
-      - name: Render 10 frames at 1080x1920 and 1 FPS
+      - name: Render 20 seconds cinematic character animation
         run: |
           set -euo pipefail
           mkdir -p out/frames
@@ -28,14 +27,16 @@ jobs:
           blender -b -t 2 --python projects/blender-macro-test/render.py
           count="$(find out/frames -maxdepth 1 -name 'frame_*.png' | wc -l)"
           echo "Rendered frames: $count"
-          test "$count" -eq 10
-          ffmpeg -y -framerate 1 -i out/frames/frame_%04d.png -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -r 1 -t 10 out/blender-macro-10s-1080p1.mp4
-          test -s out/blender-macro-10s-1080p1.mp4
-          ffprobe -v error -show_entries format=duration -show_entries stream=r_frame_rate,nb_frames,width,height -of default=noprint_wrappers=1 out/blender-macro-10s-1080p1.mp4
-      - name: Upload MP4
+          test "$count" -eq 240
+          ffmpeg -y -framerate 12 -i out/frames/frame_%04d.png -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -r 12 -t 20 out/cinematic-human-20s.mp4
+          test -s out/cinematic-human-20s.mp4
+          ffprobe -v error -show_entries format=duration -show_entries stream=r_frame_rate,nb_frames,width,height -of default=noprint_wrappers=1 out/cinematic-human-20s.mp4
+      - name: Upload MP4 and Blender project
         uses: actions/upload-artifact@v4
         with:
-          name: blender-3d-macro-10s-1080p1
-          path: out/blender-macro-10s-1080p1.mp4
+          name: cinematic-human-3d-20s
+          path: |
+            out/cinematic-human-20s.mp4
+            out/cinematic-human.blend
           if-no-files-found: error
           retention-days: 14
