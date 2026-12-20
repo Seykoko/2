@@ -1,4 +1,5 @@
 name: Blender 3D Render 10s 1FPS
+run-name: Render 10s vertical test
 on:
   push:
     branches: [main]
@@ -23,6 +24,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p out/frames
+          blender --version
           blender -b -t 2 --python projects/blender-macro-test/render.py
           count="$(find out/frames -maxdepth 1 -name 'frame_*.png' | wc -l)"
           echo "Rendered frames: $count"
