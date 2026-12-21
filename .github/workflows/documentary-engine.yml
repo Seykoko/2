@@ -39,7 +39,7 @@ jobs:
           sudo apt-get install -y blender ffmpeg
       - name: Python syntax and JSON validation
         run: |
-          python -m py_compile scripts/builder.py scripts/render.py scripts/assemble.py
+          python -m py_compile scripts/*.py
           python -m json.tool "${{ inputs.episode_config || 'config/episode_01.json' }}" >/dev/null
           python scripts/builder.py --config "${{ inputs.episode_config || 'config/episode_01.json' }}" --validate-only
       - name: Build chapter blend files
