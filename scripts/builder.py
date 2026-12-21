@@ -2,7 +2,6 @@
 """Validate episode JSON and build one Blender .blend file per chapter."""
 import argparse
 import json
-import os
 import subprocess
 from pathlib import Path
 
@@ -12,42 +11,47 @@ VALID_TEMPLATES = {"versus_stage", "hardware_reveal", "network_3d", "line_chart_
 def load_config(path):
     cfg = json.loads(Path(path).read_text(encoding="utf-8"))
     duration = int(cfg["duration_minutes"])
-    if duration not in (10, 15):
-        raise ValueError("duration_minutes must be 10 or 15")
+    if duration != 1:
+        raise ValueError("This short-documentary profile requires duration_minutes = 1")
     if (cfg["width"], cfg["height"], cfg["fps"]) != (1920, 1080, 30):
         raise ValueError("Output must be exactly 1920x1080 at 30 FPS (16:9)")
-    cfg["total_frames"] = duration * 60 * 30
+    if cfg.get("aspect_ratio", "16:9") != "16:9":
+        raise ValueError("aspect_ratio must be 16:9")
+    total = duration * 60 * cfg["fps"]
+    if int(cfg.get("total_frames", -1)) != total or total != 1800:
+        raise ValueError("1 minute at 30 FPS must equal exactly 1,800 frames")
     chapters = cfg.get("chapters", [])
     if not chapters:
         raise ValueError("At least one chapter is required")
-    weight_sum = sum(float(c.get("weight", 0)) for c in chapters)
-    if weight_sum <= 0:
-        raise ValueError("Chapter weights must sum to a positive value")
-    cursor = 1
+    expected = 1
     for chapter in chapters:
-        chapter_frames = round(cfg["total_frames"] * float(chapter["weight"]) / weight_sum)
-        chapter["start_frame"] = cursor
-        chapter["end_frame"] = cursor + chapter_frames - 1
+        if int(chapter["start_frame"]) != expected:
+            raise ValueError("Chapter frame ranges must be continuous; expected start %d" % expected)
+        if int(chapter["end_frame"]) < int(chapter["start_frame"]):
+            raise ValueError("Invalid chapter frame range: %s" % chapter.get("id"))
+        chapter_end = int(chapter["end_frame"])
         scenes = chapter.get("scenes", [])
         if not scenes:
             raise ValueError("Chapter %s has no scenes" % chapter.get("id"))
-        scene_weight_sum = sum(float(s.get("duration_weight", 1)) for s in scenes)
-        scene_cursor = cursor
-        for index, scene in enumerate(scenes):
+        scene_expected = expected
+        for scene in scenes:
             if scene.get("template") not in VALID_TEMPLATES:
                 raise ValueError("Unsupported template: %s" % scene.get("template"))
-            frames = (chapter["end_frame"] - cursor + 1) - (scene_cursor - cursor)
-            if index < len(scenes) - 1:
-                frames = round((chapter["end_frame"] - cursor + 1) * float(scene.get("duration_weight", 1)) / scene_weight_sum)
-            scene["start_frame"] = scene_cursor
-            scene["end_frame"] = scene_cursor + frames - 1
-            scene_cursor += frames
-        if scene_cursor - 1 != chapter["end_frame"]:
-            scenes[-1]["end_frame"] = chapter["end_frame"]
-        cursor = chapter["end_frame"] + 1
-    # Correct rounding drift so final frame is exact.
-    chapters[-1]["end_frame"] = cfg["total_frames"]
-    chapters[-1]["scenes"][-1]["end_frame"] = cfg["total_frames"]
+            if int(scene["start_frame"]) != scene_expected:
+                raise ValueError("Scene ranges must be continuous in chapter %s; expected start %d" % (chapter.get("id"), scene_expected))
+            scene_start, scene_end = int(scene["start_frame"]), int(scene["end_frame"])
+            if scene_end < scene_start:
+                raise ValueError("Invalid scene frame range: %s" % scene.get("id"))
+            frames = scene_end - scene_start + 1
+            if frames < 90 or frames > 180:
+                raise ValueError("Each scene must be 3–6 seconds (90–180 frames): %s has %d" % (scene.get("id"), frames))
+            scene_expected = scene_end + 1
+        if scene_expected - 1 != chapter_end:
+            raise ValueError("Scenes do not exactly cover chapter %s" % chapter.get("id"))
+        expected = chapter_end + 1
+    if expected - 1 != total:
+        raise ValueError("Chapter ranges must end at frame 1800")
+    cfg["total_frames"] = total
     return cfg
 
 def build_blend(blender, cfg, chapter, preview=False):
@@ -67,11 +71,10 @@ def main():
     args = ap.parse_args()
     cfg = load_config(ROOT / args.config)
     (ROOT / "output").mkdir(exist_ok=True)
-    manifest = ROOT / "output" / "render_manifest.json"
-    manifest.write_text(json.dumps(cfg, indent=2), encoding="utf-8")
-    print("VALID: %s frames, %s seconds, 1920x1080, 30 FPS" % (cfg["total_frames"], cfg["duration_minutes"] * 60))
-    for c in cfg["chapters"]:
-        print("CHAPTER %s: frames %s-%s" % (c["id"], c["start_frame"], c["end_frame"]))
+    (ROOT / "output" / "render_manifest.json").write_text(json.dumps(cfg, indent=2), encoding="utf-8")
+    print("VALID: %d frames | 60 seconds | 1920x1080 | 16:9 | 30 FPS" % cfg["total_frames"])
+    for chapter in cfg["chapters"]:
+        print("CHAPTER %s: %s-%s (%d frames)" % (chapter["id"], chapter["start_frame"], chapter["end_frame"], chapter["end_frame"]-chapter["start_frame"]+1))
     if args.validate_only:
         return
     for chapter in cfg["chapters"]:
