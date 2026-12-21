@@ -1,0 +1,8 @@
+output/
+*.blend1
+*.blend2
+__pycache__/
+*.py[cod]
+.cache/
+.DS_Store
+*.log
