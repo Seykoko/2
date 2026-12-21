@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Encode rendered chapter PNG sequences and mux narration/music with FFmpeg."""
+"""Encode chapter PNG sequences, concatenate, and mix narration, BGM and timed SFX."""
 import argparse
 import json
 import subprocess
@@ -40,19 +40,47 @@ def main():
          "-c", "copy", str(joined)])
     output = ROOT / cfg.get("output", "output/episode_01.mp4")
     output.parent.mkdir(parents=True, exist_ok=True)
-    voice = ROOT / cfg["audio"]["voiceover"]
-    bgm = ROOT / cfg["audio"]["bgm"]
-    if voice.exists() and bgm.exists():
-        run([args.ffmpeg, "-y", "-i", str(joined), "-i", str(voice), "-stream_loop", "-1", "-i", str(bgm),
-             "-filter_complex", "[1:a]aresample=48000,volume=1.0[v];[2:a]aresample=48000,volume=%s[m];[v][m]amix=inputs=2:duration=first:dropout_transition=2[a]" % cfg["audio"].get("bgm_volume",0.12),
-             "-map", "0:v:0", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
-             "-shortest", "-movflags", "+faststart", str(output)])
-    elif voice.exists():
-        run([args.ffmpeg, "-y", "-i", str(joined), "-i", str(voice), "-map", "0:v:0", "-map", "1:a:0",
-             "-c:v", "copy", "-c:a", "aac", "-shortest", "-movflags", "+faststart", str(output)])
-    else:
+    audio = cfg.get("audio", {})
+    voice = ROOT / audio.get("voiceover", "assets/audio/voiceover.mp3")
+    bgm = ROOT / audio.get("bgm", "assets/audio/bgm.mp3")
+    duration = cfg["duration_minutes"] * 60
+    inputs = ["-i", str(joined)]
+    has_voice, has_bgm = voice.exists(), bgm.exists()
+    if has_voice:
+        inputs += ["-i", str(voice)]
+    if has_bgm:
+        inputs += ["-stream_loop", "-1", "-i", str(bgm)]
+    sfx_inputs = []
+    for cue in audio.get("sfx_cues", []):
+        file_path = ROOT / cue.get("file", "")
+        if file_path.exists():
+            sfx_inputs.append((file_path, max(0, int(float(cue.get("start_seconds", 0)) * 1000)),
+                               float(cue.get("volume", 0.6))))
+            inputs += ["-i", str(file_path)]
+    if not has_voice and not has_bgm and not sfx_inputs:
         run([args.ffmpeg, "-y", "-i", str(joined), "-c", "copy", "-movflags", "+faststart", str(output)])
-        print("WARNING: voiceover.mp3 missing; exported silent video.")
+    else:
+        filters, mix_labels = [], []
+        input_index = 1
+        if has_voice:
+            filters.append("[%d:a]aresample=48000,volume=1.0,apad,atrim=0:%d[voice]" % (input_index, duration))
+            mix_labels.append("[voice]")
+            input_index += 1
+        if has_bgm:
+            filters.append("[%d:a]aresample=48000,volume=%s[bgm]" % (input_index, audio.get("bgm_volume", 0.12)))
+            mix_labels.append("[bgm]")
+            input_index += 1
+        for i, (path, delay, volume) in enumerate(sfx_inputs):
+            label = "sfx%d" % i
+            filters.append("[%d:a]aresample=48000,volume=%s,adelay=%d|%d[%s]" %
+                           (input_index, volume, delay, delay, label))
+            mix_labels.append("[%s]" % label)
+            input_index += 1
+        filters.append("%samix=inputs=%d:duration=first:dropout_transition=2[aout]" %
+                       ("".join(mix_labels), len(mix_labels)))
+        run([args.ffmpeg, "-y", *inputs, "-filter_complex", ";".join(filters),
+             "-map", "0:v:0", "-map", "[aout]", "-c:v", "copy", "-c:a", "aac",
+             "-b:a", "192k", "-t", str(duration), "-movflags", "+faststart", str(output)])
     print("OUTPUT:", output)
 
 if __name__ == "__main__":
