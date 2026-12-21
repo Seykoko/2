@@ -2,10 +2,12 @@
   "episode_id": "episode_01",
   "title": "TITLE_TO_BE_SELECTED",
   "topic": "TOPIC_TO_BE_SELECTED",
-  "duration_minutes": 10,
+  "duration_minutes": 1,
+  "total_frames": 1800,
   "width": 1920,
   "height": 1080,
   "fps": 30,
+  "aspect_ratio": "16:9",
   "render_engine": "BLENDER_EEVEE_NEXT",
   "resolution_percentage": 100,
   "preview_resolution_percentage": 25,
@@ -15,25 +17,242 @@
     "voiceover": "assets/audio/voiceover.mp3",
     "bgm": "assets/audio/bgm.mp3",
     "sfx_dir": "assets/audio/sfx",
-    "bgm_volume": 0.12
+    "bgm_volume": 0.12,
+    "sfx_cues": []
   },
   "chapters": [
-    {"id":"01","title":"Hook","weight":0.08,"scenes":[
-      {"id":"01-01","template":"versus_stage","title":"The central question","duration_weight":1.0,"text":"A high-stakes question changes the future.","camera_move":"dolly_in","characters":[],"data":{}}
-    ]},
-    {"id":"02","title":"Origin","weight":0.20,"scenes":[
-      {"id":"02-01","template":"timeline_3d","title":"Where it began","duration_weight":1.0,"text":"The origins and early decisions.","camera_move":"follow_path","characters":[],"data":{"events":[]}}
-    ]},
-    {"id":"03","title":"Turning Point / Conflict","weight":0.32,"scenes":[
-      {"id":"03-01","template":"hardware_reveal","title":"The breakthrough","duration_weight":0.5,"text":"The technology behind the turning point.","camera_move":"orbit","characters":[],"data":{}},
-      {"id":"03-02","template":"network_3d","title":"The system battle","duration_weight":0.5,"text":"The hidden forces and connected systems.","camera_move":"pan","characters":[],"data":{}}
-    ]},
-    {"id":"04","title":"Numbers & Impact","weight":0.25,"scenes":[
-      {"id":"04-01","template":"line_chart_3d","title":"The numbers","duration_weight":0.5,"text":"Measured growth, losses and market impact.","camera_move":"dolly_in","characters":[],"data":{"values":[]}},
-      {"id":"04-02","template":"bar_chart_3d","title":"Scale of impact","duration_weight":0.5,"text":"Compare the scale of the impact.","camera_move":"orbit","characters":[],"data":{"values":[]}}
-    ]},
-    {"id":"05","title":"Future Outlook","weight":0.15,"scenes":[
-      {"id":"05-01","template":"timeline_3d","title":"What happens next","duration_weight":1.0,"text":"The future outlook and unresolved questions.","camera_move":"dolly_out","characters":[],"data":{"events":[]}}
-    ]}
+    {
+      "id": "01",
+      "title": "Hook",
+      "start_frame": 1,
+      "end_frame": 300,
+      "scenes": [
+        {
+          "id": "01-01",
+          "template": "versus_stage",
+          "title": "The stakes",
+          "start_frame": 1,
+          "end_frame": 150,
+          "camera_move": "dolly_in",
+          "text": "A high-stakes technology question.",
+          "characters": [],
+          "data": {}
+        },
+        {
+          "id": "01-02",
+          "template": "hardware_reveal",
+          "title": "The object changing everything",
+          "start_frame": 151,
+          "end_frame": 300,
+          "camera_move": "orbit",
+          "text": "Reveal the central technology or business asset.",
+          "characters": [],
+          "data": {
+            "label": "THE BREAKTHROUGH"
+          }
+        }
+      ]
+    },
+    {
+      "id": "02",
+      "title": "Origin",
+      "start_frame": 301,
+      "end_frame": 600,
+      "scenes": [
+        {
+          "id": "02-01",
+          "template": "timeline_3d",
+          "title": "Where it began",
+          "start_frame": 301,
+          "end_frame": 450,
+          "camera_move": "follow_path",
+          "text": "The origins and early decisions.",
+          "characters": [],
+          "data": {
+            "events": [
+              {
+                "year": "ORIGIN",
+                "label": "The beginning"
+              },
+              {
+                "year": "SHIFT",
+                "label": "A new direction"
+              }
+            ]
+          }
+        },
+        {
+          "id": "02-02",
+          "template": "network_3d",
+          "title": "The early system",
+          "start_frame": 451,
+          "end_frame": 600,
+          "camera_move": "pan",
+          "text": "The people, technology and market around it.",
+          "characters": [],
+          "data": {
+            "nodes": 14
+          }
+        }
+      ]
+    },
+    {
+      "id": "03",
+      "title": "Turning Point / Conflict",
+      "start_frame": 601,
+      "end_frame": 1050,
+      "scenes": [
+        {
+          "id": "03-01",
+          "template": "versus_stage",
+          "title": "The rivalry",
+          "start_frame": 601,
+          "end_frame": 750,
+          "camera_move": "dolly_in",
+          "text": "The competitors and opposing strategies.",
+          "characters": [],
+          "data": {}
+        },
+        {
+          "id": "03-02",
+          "template": "hardware_reveal",
+          "title": "The engineering breakthrough",
+          "start_frame": 751,
+          "end_frame": 900,
+          "camera_move": "orbit",
+          "text": "The engineering or product decision that changed the outcome.",
+          "characters": [],
+          "data": {
+            "label": "ENGINEERING"
+          }
+        },
+        {
+          "id": "03-03",
+          "template": "network_3d",
+          "title": "The hidden forces",
+          "start_frame": 901,
+          "end_frame": 1050,
+          "camera_move": "follow_path",
+          "text": "The ecosystem and forces behind the conflict.",
+          "characters": [],
+          "data": {
+            "nodes": 18
+          }
+        }
+      ]
+    },
+    {
+      "id": "04",
+      "title": "Numbers & Impact",
+      "start_frame": 1051,
+      "end_frame": 1500,
+      "scenes": [
+        {
+          "id": "04-01",
+          "template": "line_chart_3d",
+          "title": "The growth curve",
+          "start_frame": 1051,
+          "end_frame": 1200,
+          "camera_move": "dolly_in",
+          "text": "Show verified growth or decline.",
+          "characters": [],
+          "data": {
+            "values": [
+              1,
+              1.4,
+              1.8,
+              2.6,
+              3.5,
+              4.2
+            ],
+            "unit": "INDEX"
+          }
+        },
+        {
+          "id": "04-02",
+          "template": "bar_chart_3d",
+          "title": "The scale",
+          "start_frame": 1201,
+          "end_frame": 1350,
+          "camera_move": "orbit",
+          "text": "Compare the scale of the impact.",
+          "characters": [],
+          "data": {
+            "values": [
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "unit": "COMPARISON"
+          }
+        },
+        {
+          "id": "04-03",
+          "template": "line_chart_3d",
+          "title": "The consequences",
+          "start_frame": 1351,
+          "end_frame": 1500,
+          "camera_move": "pan",
+          "text": "Explain the measurable consequences.",
+          "characters": [],
+          "data": {
+            "values": [
+              5,
+              4.6,
+              3.8,
+              3.1,
+              2.8,
+              2.4
+            ],
+            "unit": "IMPACT"
+          }
+        }
+      ]
+    },
+    {
+      "id": "05",
+      "title": "Future Outlook",
+      "start_frame": 1501,
+      "end_frame": 1800,
+      "scenes": [
+        {
+          "id": "05-01",
+          "template": "timeline_3d",
+          "title": "What happens next",
+          "start_frame": 1501,
+          "end_frame": 1650,
+          "camera_move": "follow_path",
+          "text": "The likely next milestones.",
+          "characters": [],
+          "data": {
+            "events": [
+              {
+                "year": "NOW",
+                "label": "Today"
+              },
+              {
+                "year": "NEXT",
+                "label": "What comes next"
+              }
+            ]
+          }
+        },
+        {
+          "id": "05-02",
+          "template": "network_3d",
+          "title": "The open question",
+          "start_frame": 1651,
+          "end_frame": 1800,
+          "camera_move": "dolly_out",
+          "text": "End on the future-defining question.",
+          "characters": [],
+          "data": {
+            "nodes": 12
+          }
+        }
+      ]
+    }
   ]
 }
