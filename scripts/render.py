@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Resume-safe chapter PNG renderer. Execute with system Python; Blender renders each frame."""
+"""Resume-safe chapter renderer; launches Blender once per chapter."""
 import argparse
 import json
 import subprocess
@@ -30,15 +30,13 @@ def main():
     folder.mkdir(parents=True, exist_ok=True)
     first = args.start_frame or 1
     last = args.end_frame or (chapter["end_frame"] - chapter["start_frame"] + 1)
-    for frame in range(first, last + 1):
-        target = folder / ("frame_%06d.png" % frame)
-        if target.exists() and target.stat().st_size > 0:
-            continue
-        cmd = [args.blender, "--background", str(blend), "--python-expr",
-               "import bpy; s=bpy.context.scene; s.render.resolution_percentage=%d; s.render.filepath=r'%s'; s.frame_set(%d); bpy.ops.render.render(write_still=True)" %
-               (manifest.get("preview_resolution_percentage",25) if args.preview else manifest.get("resolution_percentage",100), str(target).replace("\\","/"), frame)]
-        subprocess.run(cmd, check=True)
-        print("RENDERED", chapter["id"], frame, "/", last, flush=True)
+    if first < 1 or last < first:
+        raise SystemExit("Invalid frame range.")
+    driver = ROOT / "scripts" / "_blender_render.py"
+    cmd = [args.blender, "--background", str(blend), "--python", str(driver), "--",
+           str(folder), str(first), str(last),
+           str(manifest.get("preview_resolution_percentage", 25) if args.preview else manifest.get("resolution_percentage", 100))]
+    subprocess.run(cmd, check=True)
 
 if __name__ == "__main__":
     main()
