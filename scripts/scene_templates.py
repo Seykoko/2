@@ -84,6 +84,9 @@ def _camera(scene, frame_start, frame_end, move):
         cam.rotation_euler = (target - cam.location).to_track_quat("-Z", "Y").to_euler()
         cam.keyframe_insert(data_path="location", frame=frame)
         cam.keyframe_insert(data_path="rotation_euler", frame=frame)
+    cam.data.dof.use_dof = True
+    cam.data.dof.focus_distance = 9.0
+    cam.data.dof.aperture_fstop = 4.0
     if cam.animation_data and cam.animation_data.action:
         for fc in cam.animation_data.action.fcurves:
             for key in fc.keyframe_points:
@@ -91,6 +94,13 @@ def _camera(scene, frame_start, frame_end, move):
     return cam
 
 def _lighting():
+    # Sparse, subtle floating dust particles for cinematic depth.
+    dust = _mat("Floating dust", (0.18, 0.42, 0.62), 0.35, 0.0, 0.8)
+    for i in range(18):
+        x = ((i * 37) % 17 - 8) * 0.48
+        y = ((i * 19) % 13 - 6) * 0.42
+        z = 0.35 + ((i * 11) % 15) * 0.23
+        _sphere("Floating dust particle", (x, y, z), (0.018, 0.018, 0.018), dust)
     world = bpy.context.scene.world or bpy.data.worlds.new("Documentary World")
     bpy.context.scene.world = world
     world.color = (0.006, 0.009, 0.018)
