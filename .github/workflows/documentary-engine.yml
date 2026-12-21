@@ -1,0 +1,66 @@
+name: ColdFusion Documentary Engine
+
+on:
+  workflow_dispatch:
+    inputs:
+      episode_config:
+        description: Episode JSON config
+        required: true
+        default: config/episode_01.json
+      preview:
+        description: Render at preview resolution
+        type: boolean
+        default: true
+      chapter:
+        description: Chapter ID (blank = all chapters)
+        required: false
+        default: ""
+  push:
+    paths:
+      - "config/**"
+      - "scripts/**"
+      - ".github/workflows/documentary-engine.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Blender and FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender ffmpeg
+      - name: Python syntax and JSON validation
+        run: |
+          python -m py_compile scripts/builder.py scripts/render.py scripts/assemble.py
+          python -m json.tool "${{ inputs.episode_config || 'config/episode_01.json' }}" >/dev/null
+          python scripts/builder.py --config "${{ inputs.episode_config || 'config/episode_01.json' }}" --validate-only
+      - name: Build chapter blend files
+        if: ${{ !inputs.preview || inputs.preview == true }}
+        run: |
+          python scripts/builder.py --config "${{ inputs.episode_config || 'config/episode_01.json' }}" --blender blender ${{ inputs.preview && '--preview' || '' }}
+      - name: Render selected chapter(s)
+        if: ${{ inputs.preview == true }}
+        run: |
+          if [ -n "${{ inputs.chapter }}" ]; then
+            python scripts/render.py --chapter "${{ inputs.chapter }}" --blender blender --preview
+          else
+            for chapter in 01 02 03 04 05; do
+              python scripts/render.py --chapter "$chapter" --blender blender --preview || exit 1
+            done
+          fi
+      - name: Upload preview render
+        if: ${{ always() && inputs.preview == true }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: documentary-preview
+          path: output/
+          if-no-files-found: warn
+          retention-days: 7
