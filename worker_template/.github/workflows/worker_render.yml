@@ -1,0 +1,69 @@
+name: Distributed 30-frame render worker
+on:
+  repository_dispatch:
+    types: [render-chunk]
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      GH_TOKEN: ${{ secrets.GH_FARM_PAT }}
+    steps:
+      - name: Read dispatch payload
+        id: payload
+        shell: bash
+        run: |
+          echo "episode=${{ github.event.client_payload.episode }}" >> "$GITHUB_OUTPUT"
+          echo "start=${{ github.event.client_payload.start_frame }}" >> "$GITHUB_OUTPUT"
+          echo "end=${{ github.event.client_payload.end_frame }}" >> "$GITHUB_OUTPUT"
+          echo "chunk=${{ github.event.client_payload.chunk_id }}" >> "$GITHUB_OUTPUT"
+          echo "tag=${{ github.event.client_payload.release_tag }}" >> "$GITHUB_OUTPUT"
+          echo "master=${{ github.event.client_payload.master_repository }}" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ steps.payload.outputs.master }}
+          ref: main
+          token: ${{ secrets.GH_FARM_PAT }}
+          path: master
+      - name: Install Blender, FFmpeg, xvfb and Mesa
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender ffmpeg xvfb libgl1-mesa-dri libglu1-mesa
+          python -m pip install --upgrade pip
+      - name: Download episode assets from master release
+        env:
+          GH_TOKEN: ${{ secrets.GH_FARM_PAT }}
+        run: |
+          mkdir -p master/assets/audio master/assets/characters master/assets/models
+          gh release download "${{ steps.payload.outputs.tag }}" --repo "${{ steps.payload.outputs.master }}" --dir master/assets/audio --pattern 'audio_bundle.zip' || true
+          if [ -f master/assets/audio/audio_bundle.zip ]; then unzip -o master/assets/audio/audio_bundle.zip -d master/assets; fi
+      - name: Build chapter scenes
+        working-directory: master
+        run: |
+          python scripts/builder.py --config "config/${{ steps.payload.outputs.episode }}.json" --blender blender
+      - name: Render only assigned 30 frames
+        working-directory: master
+        run: |
+          xvfb-run -a python scripts/render.py --config "config/${{ steps.payload.outputs.episode }}.json" --blender blender --start "${{ steps.payload.outputs.start }}" --end "${{ steps.payload.outputs.end }}"
+      - name: Package chunk
+        working-directory: master
+        run: |
+          mkdir -p chunk
+          for frame in $(seq "${{ steps.payload.outputs.start }}" "${{ steps.payload.outputs.end }}"); do
+            test -s "output/frames/frame_$(printf '%06d' "$frame").png"
+            cp "output/frames/frame_$(printf '%06d' "$frame").png" chunk/
+          done
+          test "$(find chunk -name 'frame_*.png' | wc -l)" -eq 30
+          cd chunk && zip -9 "../${{ steps.payload.outputs.chunk }}.zip" frame_*.png
+      - name: Upload chunk to master release
+        env:
+          GH_TOKEN: ${{ secrets.GH_FARM_PAT }}
+        run: |
+          gh release upload "${{ steps.payload.outputs.tag }}" "master/${{ steps.payload.outputs.chunk }}.zip" --repo "${{ steps.payload.outputs.master }}" --clobber
+      - name: Notify master monitor
+        env:
+          GH_TOKEN: ${{ secrets.GH_FARM_PAT }}
+        run: |
+          gh api --method POST "repos/${{ steps.payload.outputs.master }}/dispatches" -f event_type=chunk-complete -f "client_payload[chunk_id]=${{ steps.payload.outputs.chunk }}"
