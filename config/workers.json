@@ -491,81 +491,81 @@
       "id": "worker-61",
       "repository": "Seykoko/worker-61",
       "status": "standby",
-      "chunk_id": "chunk_61",
-      "start_frame": 1801,
-      "end_frame": 1830
+      "chunk_id": null,
+      "start_frame": null,
+      "end_frame": null
     },
     {
       "id": "worker-62",
       "repository": "Seykoko/worker-62",
       "status": "standby",
-      "chunk_id": "chunk_62",
-      "start_frame": 1831,
-      "end_frame": 1860
+      "chunk_id": null,
+      "start_frame": null,
+      "end_frame": null
     },
     {
       "id": "worker-63",
       "repository": "Seykoko/worker-63",
       "status": "standby",
-      "chunk_id": "chunk_63",
-      "start_frame": 1861,
-      "end_frame": 1890
+      "chunk_id": null,
+      "start_frame": null,
+      "end_frame": null
     },
     {
       "id": "worker-64",
       "repository": "Seykoko/worker-64",
       "status": "standby",
-      "chunk_id": "chunk_64",
-      "start_frame": 1891,
-      "end_frame": 1920
+      "chunk_id": null,
+      "start_frame": null,
+      "end_frame": null
     },
     {
       "id": "worker-65",
       "repository": "Seykoko/worker-65",
       "status": "standby",
-      "chunk_id": "chunk_65",
-      "start_frame": 1921,
-      "end_frame": 1950
+      "chunk_id": null,
+      "start_frame": null,
+      "end_frame": null
     },
     {
       "id": "worker-66",
       "repository": "Seykoko/worker-66",
       "status": "standby",
-      "chunk_id": "chunk_66",
-      "start_frame": 1951,
-      "end_frame": 1980
+      "chunk_id": null,
+      "start_frame": null,
+      "end_frame": null
     },
     {
       "id": "worker-67",
       "repository": "Seykoko/worker-67",
       "status": "standby",
-      "chunk_id": "chunk_67",
-      "start_frame": 1981,
-      "end_frame": 2010
+      "chunk_id": null,
+      "start_frame": null,
+      "end_frame": null
     },
     {
       "id": "worker-68",
       "repository": "Seykoko/worker-68",
       "status": "standby",
-      "chunk_id": "chunk_68",
-      "start_frame": 2011,
-      "end_frame": 2040
+      "chunk_id": null,
+      "start_frame": null,
+      "end_frame": null
     },
     {
       "id": "worker-69",
       "repository": "Seykoko/worker-69",
       "status": "standby",
-      "chunk_id": "chunk_69",
-      "start_frame": 2041,
-      "end_frame": 2070
+      "chunk_id": null,
+      "start_frame": null,
+      "end_frame": null
     },
     {
       "id": "worker-70",
       "repository": "Seykoko/worker-70",
       "status": "standby",
-      "chunk_id": "chunk_70",
-      "start_frame": 2071,
-      "end_frame": 2100
+      "chunk_id": null,
+      "start_frame": null,
+      "end_frame": null
     }
   ]
 }
