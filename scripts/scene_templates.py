@@ -61,13 +61,25 @@ def _curve(name, points, material, bevel=0.035):
     o.data.materials.append(material)
     return o
 
-def _camera(scene, start, end, move):
-    bpy.ops.object.camera_add(location=start)
-    cam = bpy.context.object
-    cam.data.lens = 48
-    scene.camera = cam
+def _camera(scene, frame_start, frame_end, move):
+    if scene.camera is None:
+        bpy.ops.object.camera_add()
+        cam = bpy.context.object
+        cam.data.lens = 48
+        scene.camera = cam
+    else:
+        cam = scene.camera
     target = Vector((0, 0, 1.1))
-    for frame, loc in ((start and 1 or 1, start), (end, end)):
+    start = Vector((0, -10, 3.2))
+    if move in ("dolly_in", "follow_path"):
+        finish = Vector((0, -8.4, 2.8))
+    elif move == "dolly_out":
+        start, finish = Vector((0, -8.4, 2.8)), Vector((0, -11, 3.5))
+    elif move == "orbit":
+        start, finish = Vector((-1.2, -9.5, 3.1)), Vector((1.2, -9.5, 3.1))
+    else:
+        start, finish = Vector((-0.8, -9.5, 3.2)), Vector((0.8, -9.5, 3.2))
+    for frame, loc in ((frame_start, start), (frame_end, finish)):
         cam.location = loc
         cam.rotation_euler = (target - cam.location).to_track_quat("-Z", "Y").to_euler()
         cam.keyframe_insert(data_path="location", frame=frame)
@@ -204,7 +216,7 @@ def build_scene(scene_cfg, start_frame, end_frame):
     move = scene_cfg.get("camera_move", "dolly_in")
     start = (0, -10, 3.2)
     end = (0, -8.4, 2.8) if move in ("dolly_in", "follow_path") else (1.2, -9, 3.2)
-    _camera(scene, start, end, move)
+    _camera(scene, start_frame, end_frame, move)
     # Animate all scene objects with smooth Bezier interpolation where possible.
     for obj in list(scene.objects):
         if obj.animation_data and obj.animation_data.action:
