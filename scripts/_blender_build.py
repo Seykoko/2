@@ -36,7 +36,7 @@ for item in chapter["scenes"]:
     local_end = item["end_frame"] - chapter["start_frame"] + 1
     before = set(scene.objects)
     build_scene(item, local_start, local_end)
-    created = [o for o in scene.objects if o not in before]
+    created = [o for o in scene.objects if o not in before and o.type != "CAMERA"]
     for obj in created:
         obj.hide_render = True
         obj.keyframe_insert(data_path="hide_render", frame=max(1, local_start-1))
