@@ -1,0 +1,571 @@
+{
+  "master_repository": "Seykoko/2",
+  "worker_count": 70,
+  "active_count": 60,
+  "standby_count": 10,
+  "frames_per_worker": 30,
+  "fps": 30,
+  "total_frames": 1800,
+  "workers": [
+    {
+      "id": "worker-01",
+      "repository": "Seykoko/worker-01",
+      "status": "active",
+      "chunk_id": "chunk_01",
+      "start_frame": 1,
+      "end_frame": 30
+    },
+    {
+      "id": "worker-02",
+      "repository": "Seykoko/worker-02",
+      "status": "active",
+      "chunk_id": "chunk_02",
+      "start_frame": 31,
+      "end_frame": 60
+    },
+    {
+      "id": "worker-03",
+      "repository": "Seykoko/worker-03",
+      "status": "active",
+      "chunk_id": "chunk_03",
+      "start_frame": 61,
+      "end_frame": 90
+    },
+    {
+      "id": "worker-04",
+      "repository": "Seykoko/worker-04",
+      "status": "active",
+      "chunk_id": "chunk_04",
+      "start_frame": 91,
+      "end_frame": 120
+    },
+    {
+      "id": "worker-05",
+      "repository": "Seykoko/worker-05",
+      "status": "active",
+      "chunk_id": "chunk_05",
+      "start_frame": 121,
+      "end_frame": 150
+    },
+    {
+      "id": "worker-06",
+      "repository": "Seykoko/worker-06",
+      "status": "active",
+      "chunk_id": "chunk_06",
+      "start_frame": 151,
+      "end_frame": 180
+    },
+    {
+      "id": "worker-07",
+      "repository": "Seykoko/worker-07",
+      "status": "active",
+      "chunk_id": "chunk_07",
+      "start_frame": 181,
+      "end_frame": 210
+    },
+    {
+      "id": "worker-08",
+      "repository": "Seykoko/worker-08",
+      "status": "active",
+      "chunk_id": "chunk_08",
+      "start_frame": 211,
+      "end_frame": 240
+    },
+    {
+      "id": "worker-09",
+      "repository": "Seykoko/worker-09",
+      "status": "active",
+      "chunk_id": "chunk_09",
+      "start_frame": 241,
+      "end_frame": 270
+    },
+    {
+      "id": "worker-10",
+      "repository": "Seykoko/worker-10",
+      "status": "active",
+      "chunk_id": "chunk_10",
+      "start_frame": 271,
+      "end_frame": 300
+    },
+    {
+      "id": "worker-11",
+      "repository": "Seykoko/worker-11",
+      "status": "active",
+      "chunk_id": "chunk_11",
+      "start_frame": 301,
+      "end_frame": 330
+    },
+    {
+      "id": "worker-12",
+      "repository": "Seykoko/worker-12",
+      "status": "active",
+      "chunk_id": "chunk_12",
+      "start_frame": 331,
+      "end_frame": 360
+    },
+    {
+      "id": "worker-13",
+      "repository": "Seykoko/worker-13",
+      "status": "active",
+      "chunk_id": "chunk_13",
+      "start_frame": 361,
+      "end_frame": 390
+    },
+    {
+      "id": "worker-14",
+      "repository": "Seykoko/worker-14",
+      "status": "active",
+      "chunk_id": "chunk_14",
+      "start_frame": 391,
+      "end_frame": 420
+    },
+    {
+      "id": "worker-15",
+      "repository": "Seykoko/worker-15",
+      "status": "active",
+      "chunk_id": "chunk_15",
+      "start_frame": 421,
+      "end_frame": 450
+    },
+    {
+      "id": "worker-16",
+      "repository": "Seykoko/worker-16",
+      "status": "active",
+      "chunk_id": "chunk_16",
+      "start_frame": 451,
+      "end_frame": 480
+    },
+    {
+      "id": "worker-17",
+      "repository": "Seykoko/worker-17",
+      "status": "active",
+      "chunk_id": "chunk_17",
+      "start_frame": 481,
+      "end_frame": 510
+    },
+    {
+      "id": "worker-18",
+      "repository": "Seykoko/worker-18",
+      "status": "active",
+      "chunk_id": "chunk_18",
+      "start_frame": 511,
+      "end_frame": 540
+    },
+    {
+      "id": "worker-19",
+      "repository": "Seykoko/worker-19",
+      "status": "active",
+      "chunk_id": "chunk_19",
+      "start_frame": 541,
+      "end_frame": 570
+    },
+    {
+      "id": "worker-20",
+      "repository": "Seykoko/worker-20",
+      "status": "active",
+      "chunk_id": "chunk_20",
+      "start_frame": 571,
+      "end_frame": 600
+    },
+    {
+      "id": "worker-21",
+      "repository": "Seykoko/worker-21",
+      "status": "active",
+      "chunk_id": "chunk_21",
+      "start_frame": 601,
+      "end_frame": 630
+    },
+    {
+      "id": "worker-22",
+      "repository": "Seykoko/worker-22",
+      "status": "active",
+      "chunk_id": "chunk_22",
+      "start_frame": 631,
+      "end_frame": 660
+    },
+    {
+      "id": "worker-23",
+      "repository": "Seykoko/worker-23",
+      "status": "active",
+      "chunk_id": "chunk_23",
+      "start_frame": 661,
+      "end_frame": 690
+    },
+    {
+      "id": "worker-24",
+      "repository": "Seykoko/worker-24",
+      "status": "active",
+      "chunk_id": "chunk_24",
+      "start_frame": 691,
+      "end_frame": 720
+    },
+    {
+      "id": "worker-25",
+      "repository": "Seykoko/worker-25",
+      "status": "active",
+      "chunk_id": "chunk_25",
+      "start_frame": 721,
+      "end_frame": 750
+    },
+    {
+      "id": "worker-26",
+      "repository": "Seykoko/worker-26",
+      "status": "active",
+      "chunk_id": "chunk_26",
+      "start_frame": 751,
+      "end_frame": 780
+    },
+    {
+      "id": "worker-27",
+      "repository": "Seykoko/worker-27",
+      "status": "active",
+      "chunk_id": "chunk_27",
+      "start_frame": 781,
+      "end_frame": 810
+    },
+    {
+      "id": "worker-28",
+      "repository": "Seykoko/worker-28",
+      "status": "active",
+      "chunk_id": "chunk_28",
+      "start_frame": 811,
+      "end_frame": 840
+    },
+    {
+      "id": "worker-29",
+      "repository": "Seykoko/worker-29",
+      "status": "active",
+      "chunk_id": "chunk_29",
+      "start_frame": 841,
+      "end_frame": 870
+    },
+    {
+      "id": "worker-30",
+      "repository": "Seykoko/worker-30",
+      "status": "active",
+      "chunk_id": "chunk_30",
+      "start_frame": 871,
+      "end_frame": 900
+    },
+    {
+      "id": "worker-31",
+      "repository": "Seykoko/worker-31",
+      "status": "active",
+      "chunk_id": "chunk_31",
+      "start_frame": 901,
+      "end_frame": 930
+    },
+    {
+      "id": "worker-32",
+      "repository": "Seykoko/worker-32",
+      "status": "active",
+      "chunk_id": "chunk_32",
+      "start_frame": 931,
+      "end_frame": 960
+    },
+    {
+      "id": "worker-33",
+      "repository": "Seykoko/worker-33",
+      "status": "active",
+      "chunk_id": "chunk_33",
+      "start_frame": 961,
+      "end_frame": 990
+    },
+    {
+      "id": "worker-34",
+      "repository": "Seykoko/worker-34",
+      "status": "active",
+      "chunk_id": "chunk_34",
+      "start_frame": 991,
+      "end_frame": 1020
+    },
+    {
+      "id": "worker-35",
+      "repository": "Seykoko/worker-35",
+      "status": "active",
+      "chunk_id": "chunk_35",
+      "start_frame": 1021,
+      "end_frame": 1050
+    },
+    {
+      "id": "worker-36",
+      "repository": "Seykoko/worker-36",
+      "status": "active",
+      "chunk_id": "chunk_36",
+      "start_frame": 1051,
+      "end_frame": 1080
+    },
+    {
+      "id": "worker-37",
+      "repository": "Seykoko/worker-37",
+      "status": "active",
+      "chunk_id": "chunk_37",
+      "start_frame": 1081,
+      "end_frame": 1110
+    },
+    {
+      "id": "worker-38",
+      "repository": "Seykoko/worker-38",
+      "status": "active",
+      "chunk_id": "chunk_38",
+      "start_frame": 1111,
+      "end_frame": 1140
+    },
+    {
+      "id": "worker-39",
+      "repository": "Seykoko/worker-39",
+      "status": "active",
+      "chunk_id": "chunk_39",
+      "start_frame": 1141,
+      "end_frame": 1170
+    },
+    {
+      "id": "worker-40",
+      "repository": "Seykoko/worker-40",
+      "status": "active",
+      "chunk_id": "chunk_40",
+      "start_frame": 1171,
+      "end_frame": 1200
+    },
+    {
+      "id": "worker-41",
+      "repository": "Seykoko/worker-41",
+      "status": "active",
+      "chunk_id": "chunk_41",
+      "start_frame": 1201,
+      "end_frame": 1230
+    },
+    {
+      "id": "worker-42",
+      "repository": "Seykoko/worker-42",
+      "status": "active",
+      "chunk_id": "chunk_42",
+      "start_frame": 1231,
+      "end_frame": 1260
+    },
+    {
+      "id": "worker-43",
+      "repository": "Seykoko/worker-43",
+      "status": "active",
+      "chunk_id": "chunk_43",
+      "start_frame": 1261,
+      "end_frame": 1290
+    },
+    {
+      "id": "worker-44",
+      "repository": "Seykoko/worker-44",
+      "status": "active",
+      "chunk_id": "chunk_44",
+      "start_frame": 1291,
+      "end_frame": 1320
+    },
+    {
+      "id": "worker-45",
+      "repository": "Seykoko/worker-45",
+      "status": "active",
+      "chunk_id": "chunk_45",
+      "start_frame": 1321,
+      "end_frame": 1350
+    },
+    {
+      "id": "worker-46",
+      "repository": "Seykoko/worker-46",
+      "status": "active",
+      "chunk_id": "chunk_46",
+      "start_frame": 1351,
+      "end_frame": 1380
+    },
+    {
+      "id": "worker-47",
+      "repository": "Seykoko/worker-47",
+      "status": "active",
+      "chunk_id": "chunk_47",
+      "start_frame": 1381,
+      "end_frame": 1410
+    },
+    {
+      "id": "worker-48",
+      "repository": "Seykoko/worker-48",
+      "status": "active",
+      "chunk_id": "chunk_48",
+      "start_frame": 1411,
+      "end_frame": 1440
+    },
+    {
+      "id": "worker-49",
+      "repository": "Seykoko/worker-49",
+      "status": "active",
+      "chunk_id": "chunk_49",
+      "start_frame": 1441,
+      "end_frame": 1470
+    },
+    {
+      "id": "worker-50",
+      "repository": "Seykoko/worker-50",
+      "status": "active",
+      "chunk_id": "chunk_50",
+      "start_frame": 1471,
+      "end_frame": 1500
+    },
+    {
+      "id": "worker-51",
+      "repository": "Seykoko/worker-51",
+      "status": "active",
+      "chunk_id": "chunk_51",
+      "start_frame": 1501,
+      "end_frame": 1530
+    },
+    {
+      "id": "worker-52",
+      "repository": "Seykoko/worker-52",
+      "status": "active",
+      "chunk_id": "chunk_52",
+      "start_frame": 1531,
+      "end_frame": 1560
+    },
+    {
+      "id": "worker-53",
+      "repository": "Seykoko/worker-53",
+      "status": "active",
+      "chunk_id": "chunk_53",
+      "start_frame": 1561,
+      "end_frame": 1590
+    },
+    {
+      "id": "worker-54",
+      "repository": "Seykoko/worker-54",
+      "status": "active",
+      "chunk_id": "chunk_54",
+      "start_frame": 1591,
+      "end_frame": 1620
+    },
+    {
+      "id": "worker-55",
+      "repository": "Seykoko/worker-55",
+      "status": "active",
+      "chunk_id": "chunk_55",
+      "start_frame": 1621,
+      "end_frame": 1650
+    },
+    {
+      "id": "worker-56",
+      "repository": "Seykoko/worker-56",
+      "status": "active",
+      "chunk_id": "chunk_56",
+      "start_frame": 1651,
+      "end_frame": 1680
+    },
+    {
+      "id": "worker-57",
+      "repository": "Seykoko/worker-57",
+      "status": "active",
+      "chunk_id": "chunk_57",
+      "start_frame": 1681,
+      "end_frame": 1710
+    },
+    {
+      "id": "worker-58",
+      "repository": "Seykoko/worker-58",
+      "status": "active",
+      "chunk_id": "chunk_58",
+      "start_frame": 1711,
+      "end_frame": 1740
+    },
+    {
+      "id": "worker-59",
+      "repository": "Seykoko/worker-59",
+      "status": "active",
+      "chunk_id": "chunk_59",
+      "start_frame": 1741,
+      "end_frame": 1770
+    },
+    {
+      "id": "worker-60",
+      "repository": "Seykoko/worker-60",
+      "status": "active",
+      "chunk_id": "chunk_60",
+      "start_frame": 1771,
+      "end_frame": 1800
+    },
+    {
+      "id": "worker-61",
+      "repository": "Seykoko/worker-61",
+      "status": "standby",
+      "chunk_id": "chunk_61",
+      "start_frame": 1801,
+      "end_frame": 1830
+    },
+    {
+      "id": "worker-62",
+      "repository": "Seykoko/worker-62",
+      "status": "standby",
+      "chunk_id": "chunk_62",
+      "start_frame": 1831,
+      "end_frame": 1860
+    },
+    {
+      "id": "worker-63",
+      "repository": "Seykoko/worker-63",
+      "status": "standby",
+      "chunk_id": "chunk_63",
+      "start_frame": 1861,
+      "end_frame": 1890
+    },
+    {
+      "id": "worker-64",
+      "repository": "Seykoko/worker-64",
+      "status": "standby",
+      "chunk_id": "chunk_64",
+      "start_frame": 1891,
+      "end_frame": 1920
+    },
+    {
+      "id": "worker-65",
+      "repository": "Seykoko/worker-65",
+      "status": "standby",
+      "chunk_id": "chunk_65",
+      "start_frame": 1921,
+      "end_frame": 1950
+    },
+    {
+      "id": "worker-66",
+      "repository": "Seykoko/worker-66",
+      "status": "standby",
+      "chunk_id": "chunk_66",
+      "start_frame": 1951,
+      "end_frame": 1980
+    },
+    {
+      "id": "worker-67",
+      "repository": "Seykoko/worker-67",
+      "status": "standby",
+      "chunk_id": "chunk_67",
+      "start_frame": 1981,
+      "end_frame": 2010
+    },
+    {
+      "id": "worker-68",
+      "repository": "Seykoko/worker-68",
+      "status": "standby",
+      "chunk_id": "chunk_68",
+      "start_frame": 2011,
+      "end_frame": 2040
+    },
+    {
+      "id": "worker-69",
+      "repository": "Seykoko/worker-69",
+      "status": "standby",
+      "chunk_id": "chunk_69",
+      "start_frame": 2041,
+      "end_frame": 2070
+    },
+    {
+      "id": "worker-70",
+      "repository": "Seykoko/worker-70",
+      "status": "standby",
+      "chunk_id": "chunk_70",
+      "start_frame": 2071,
+      "end_frame": 2100
+    }
+  ]
+}
