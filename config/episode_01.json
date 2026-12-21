@@ -1,0 +1,39 @@
+{
+  "episode_id": "episode_01",
+  "title": "TITLE_TO_BE_SELECTED",
+  "topic": "TOPIC_TO_BE_SELECTED",
+  "duration_minutes": 10,
+  "width": 1920,
+  "height": 1080,
+  "fps": 30,
+  "render_engine": "BLENDER_EEVEE_NEXT",
+  "resolution_percentage": 100,
+  "preview_resolution_percentage": 25,
+  "samples": 32,
+  "output": "output/episode_01.mp4",
+  "audio": {
+    "voiceover": "assets/audio/voiceover.mp3",
+    "bgm": "assets/audio/bgm.mp3",
+    "sfx_dir": "assets/audio/sfx",
+    "bgm_volume": 0.12
+  },
+  "chapters": [
+    {"id":"01","title":"Hook","weight":0.08,"scenes":[
+      {"id":"01-01","template":"versus_stage","title":"The central question","duration_weight":1.0,"text":"A high-stakes question changes the future.","camera_move":"dolly_in","characters":[],"data":{}}
+    ]},
+    {"id":"02","title":"Origin","weight":0.20,"scenes":[
+      {"id":"02-01","template":"timeline_3d","title":"Where it began","duration_weight":1.0,"text":"The origins and early decisions.","camera_move":"follow_path","characters":[],"data":{"events":[]}}
+    ]},
+    {"id":"03","title":"Turning Point / Conflict","weight":0.32,"scenes":[
+      {"id":"03-01","template":"hardware_reveal","title":"The breakthrough","duration_weight":0.5,"text":"The technology behind the turning point.","camera_move":"orbit","characters":[],"data":{}},
+      {"id":"03-02","template":"network_3d","title":"The system battle","duration_weight":0.5,"text":"The hidden forces and connected systems.","camera_move":"pan","characters":[],"data":{}}
+    ]},
+    {"id":"04","title":"Numbers & Impact","weight":0.25,"scenes":[
+      {"id":"04-01","template":"line_chart_3d","title":"The numbers","duration_weight":0.5,"text":"Measured growth, losses and market impact.","camera_move":"dolly_in","characters":[],"data":{"values":[]}},
+      {"id":"04-02","template":"bar_chart_3d","title":"Scale of impact","duration_weight":0.5,"text":"Compare the scale of the impact.","camera_move":"orbit","characters":[],"data":{"values":[]}}
+    ]},
+    {"id":"05","title":"Future Outlook","weight":0.15,"scenes":[
+      {"id":"05-01","template":"timeline_3d","title":"What happens next","duration_weight":1.0,"text":"The future outlook and unresolved questions.","camera_move":"dolly_out","characters":[],"data":{"events":[]}}
+    ]}
+  ]
+}
