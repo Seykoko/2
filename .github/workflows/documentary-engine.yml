@@ -64,3 +64,5 @@ jobs:
           path: output/
           if-no-files-found: warn
           retention-days: 7
+
+# CI checks every engine module after all engine commits.
