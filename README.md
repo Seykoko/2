@@ -1,78 +1,74 @@
 # ColdFusion-Style Tech & Business Documentary Engine
 
-JSON-driven Blender Python + FFmpeg pipeline for cinematic 16:9 technology, business, AI, finance and science documentaries.
+JSON-driven Blender Python + FFmpeg pipeline for cinematic 60-second technology, business, AI, finance and science mini-documentaries.
 
-## Output contract
-- 1920×1080, 16:9 landscape
+## Exact output contract
+- 1920×1080 Full HD, 16:9 landscape
 - Exactly 30 FPS
-- `duration_minutes` accepts **10** or **15**
-- 10 minutes = 18,000 frames; 15 minutes = 27,000 frames
-- Target narration: approximately 140–150 words/minute
-- Resume-safe PNG frame rendering: existing non-empty frames are skipped
-- Chapter-level .blend files and separate chapter frame folders
+- `duration_minutes: 1` = 60 seconds = exactly 1,800 frames
+- Narration target: 140–150 spoken words
+- 12 scenes, each exactly 150 frames / 5 seconds
+- 5 chapters with explicit contiguous frame ranges
+- EEVEE Next default, Bezier camera motion, depth of field, dark studio lighting and floating dust
+- Resume-safe PNG rendering: non-empty frames are skipped
 
 ## Repository layout
-- `config/episode_01.json`: episode source of truth
-- `scripts/scene_templates.py`: reusable cinematic 3D scene templates
-- `scripts/builder.py`: validation, frame allocation and chapter .blend generation
-- `scripts/_blender_build.py`: internal Blender build entry point
+- `config/episode_01.json`: single source of truth, including exact frame ranges
+- `scripts/scene_templates.py`: six reusable scene templates
+- `scripts/builder.py`: validates timing and builds chapter .blend files
+- `scripts/_blender_build.py`: internal Blender scene builder
 - `scripts/render.py`: resume-safe chapter frame renderer
-- `scripts/assemble.py`: FFmpeg encoding, chapter joining and audio mux
-- `scripts/episodes/ep_01_script.md`: narration and production checklist
-- `assets/characters/`: transparent PNG character cutouts
+- `scripts/_blender_render.py`: Blender-side frame loop
+- `scripts/assemble.py`: FFmpeg H.264 encoding and audio mixing
+- `scripts/episodes/ep_01_script.md`: narration, SFX, thumbnail and asset checklist
+- `assets/characters/`: transparent PNG cutouts (no procedural human-face sculpting)
 - `assets/models/`: optional licensed GLB/FBX models
 - `assets/audio/`: voiceover.mp3, bgm.mp3 and sfx/
 
-## Local commands
+## Commands
 Install Blender 4.x, FFmpeg and Python 3.11+.
 
-Validate frame math and JSON without rendering:
+Validate exact frame math and JSON:
 ```bash
 python scripts/builder.py --config config/episode_01.json --validate-only
 ```
 
-Build chapter blend files:
+Build chapter .blend files:
 ```bash
 python scripts/builder.py --config config/episode_01.json --blender blender
 ```
 
-Fast preview (25% resolution):
+Build low-resolution preview scenes:
 ```bash
 python scripts/builder.py --config config/episode_01.json --blender blender --preview
 python scripts/render.py --chapter 01 --blender blender --preview
 ```
 
-Render one chapter or resume it safely:
-```bash
-python scripts/render.py --chapter 03 --blender blender
-```
-
-Render all chapters (IDs 01–05):
+Render all chapters (each chapter can be resumed independently):
 ```bash
 for chapter in 01 02 03 04 05; do python scripts/render.py --chapter "$chapter" --blender blender; done
 ```
 
-Assemble final MP4:
+Assemble final MP4 after all 1,800 frames exist:
 ```bash
 python scripts/assemble.py --config config/episode_01.json
 ```
 
 ## GitHub Actions
-Open **Actions → ColdFusion Documentary Engine → Run workflow**. Choose the episode JSON, preview mode, and optionally one chapter. Preview renders are uploaded as a workflow artifact. Render long-form output chapter-by-chapter to stay within hosted-runner time and storage limits.
+Open **Actions → ColdFusion Documentary Engine → Run workflow**. Choose the config, preview mode and optional chapter ID. Preview artifacts are uploaded to the workflow run. A 1080p full render is CPU-intensive; render chapter-by-chapter and keep generated PNG/MP4 files out of Git history.
 
 ## Scene templates
 `versus_stage`, `hardware_reveal`, `network_3d`, `line_chart_3d`, `bar_chart_3d`, `timeline_3d`.
 
-## Character workflow
-Do not procedurally sculpt human faces. Place licensed transparent PNG cutouts in `assets/characters/`, then reference them in a scene's `characters` array:
+## 2.5D character workflow
+Put licensed transparent PNG cutouts in `assets/characters/` and reference them from a scene's `characters` array:
 ```json
 {"file":"assets/characters/ceo_a.png","motion":"slide_left","location":[-2,0,1.5],"scale":[1.2,1.8,1]}
 ```
-Supported motion presets: `slide_left`, `slide_right`, `zoom_in`. Optional 3D assets belong in `assets/models/`.
+Supported presets: `slide_left`, `slide_right`, `zoom_in`. No human faces are sculpted procedurally. Optional pre-rigged GLB/FBX assets go in `assets/models/`.
 
-## Production notes
-- The starter config has a placeholder topic; replace topic, scenes, data and narration after choosing the episode.
-- Research and fact-check narration. Never invent financial values, dates, quotes or causal claims.
-- Use assets with licenses permitting YouTube use and preserve required attribution.
-- GitHub-hosted runners are CPU-based unless a GPU runner is explicitly provisioned. A full 10–15 minute 1080p animation may take many hours and produce very large frame artifacts. Preview first and render chapters separately.
-- SFX cues are tracked in the script. The current assembler mixes voiceover and BGM; timed SFX placement is a follow-up extension.
+## Production integrity
+- The starter episode topic and narration remain placeholders until the user selects a story.
+- Verify dates, quotes, technical specifications and financial figures against reliable sources.
+- Use assets with licenses permitting YouTube use; preserve attribution where required.
+- GitHub-hosted runners are not assumed to have a GPU. Preview before full rendering.
