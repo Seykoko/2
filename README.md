@@ -1,74 +1,40 @@
-# ColdFusion-Style Tech & Business Documentary Engine
+# Distributed ColdFusion Documentary Render Farm
 
-JSON-driven Blender Python + FFmpeg pipeline for cinematic 60-second technology, business, AI, finance and science mini-documentaries.
+This repository is the **Master Orchestrator** for a 70-repository GitHub Actions farm. Each worker pulls the latest Blender engine and episode JSON from this repository; worker repositories contain only the reusable workflow, not a duplicate engine.
 
-## Exact output contract
-- 1920×1080 Full HD, 16:9 landscape
-- Exactly 30 FPS
-- `duration_minutes: 1` = 60 seconds = exactly 1,800 frames
-- Narration target: 140–150 spoken words
-- 12 scenes, each exactly 150 frames / 5 seconds
-- 5 chapters with explicit contiguous frame ranges
-- EEVEE Next default, Bezier camera motion, depth of field, dark studio lighting and floating dust
-- Resume-safe PNG rendering: non-empty frames are skipped
+## Exact frame allocation
+- 60 active workers × 30 frames = 1,800 frames / 60 seconds.
+- 10 standby workers are reserved for failover.
+- worker-01: frames 1–30; worker-02: 31–60; … worker-60: 1771–1800.
+- Output: 1920×1080, 16:9, exactly 30 FPS, H.264, yuv420p.
 
-## Repository layout
-- `config/episode_01.json`: single source of truth, including exact frame ranges
-- `scripts/scene_templates.py`: six reusable scene templates
-- `scripts/builder.py`: validates timing and builds chapter .blend files
-- `scripts/_blender_build.py`: internal Blender scene builder
-- `scripts/render.py`: resume-safe chapter frame renderer
-- `scripts/_blender_render.py`: Blender-side frame loop
-- `scripts/assemble.py`: FFmpeg H.264 encoding and audio mixing
-- `scripts/episodes/ep_01_script.md`: narration, SFX, thumbnail and asset checklist
-- `assets/characters/`: transparent PNG cutouts (no procedural human-face sculpting)
-- `assets/models/`: optional licensed GLB/FBX models
-- `assets/audio/`: voiceover.mp3, bgm.mp3 and sfx/
+## Three setup steps
 
-## Commands
-Install Blender 4.x, FFmpeg and Python 3.11+.
+1. **Add the secret.** In the Master Repo, open Settings → Secrets and variables → Actions → New repository secret. Name it `GH_FARM_PAT`. The token needs permission to dispatch repository events in every worker repo, read the master repository, and create/update Release assets in the master repository. Add the same secret to all 70 worker repos.
+2. **Fill in all 70 repository names.** Edit `config/workers.json`. Replace the example `Seykoko/worker-XX` values with the exact existing `owner/repo` names. Keep exactly 60 `active` and 10 `standby` entries. All repositories must exist and have Actions enabled.
+3. **Install the worker workflow.** Copy `worker_template/.github/workflows/worker_render.yml` to `.github/workflows/worker_render.yml` in each of the 70 worker repositories. Ensure each worker has the `GH_FARM_PAT` secret.
 
-Validate exact frame math and JSON:
-```bash
-python scripts/builder.py --config config/episode_01.json --validate-only
-```
+## Run the farm
+1. Finalize the selected episode's JSON and 140–150-word narration in `scripts/episodes/ep_01_script.md`.
+2. In Master Repo → Actions, run **Master Dispatch — 60 Active Render Workers**.
+3. The master prepares voiceover/subtitles/SFX and an asset bundle, creates the Release, and dispatches 60 active workers.
+4. The monitor checks Release assets, assigns missing chunks to standby repositories, then triggers assembly when all 60 ZIPs exist.
+5. **Master Assemble** downloads all chunks, verifies every frame from 000001 through 001800, encodes the MP4 and uploads it to the same Release.
 
-Build chapter .blend files:
-```bash
-python scripts/builder.py --config config/episode_01.json --blender blender
-```
+## Main files
+- `config/workers.json`: exact 70-worker registry and frame map.
+- `.github/workflows/master_dispatch.yml`: preparation, Release creation, dispatch and monitoring.
+- `worker_template/.github/workflows/worker_render.yml`: workflow template for each worker.
+- `scripts/dispatch_workers.py`: dispatches active chunks.
+- `scripts/monitor_and_failover.py`: polls assets and assigns standby workers.
+- `.github/workflows/master_assemble.yml`: validates 1,800 frames and publishes MP4.
+- `scripts/generate_audio.py`: edge-tts narration, subtitles and generated SFX.
+- `scripts/fetch_assets.py`: optional rembg cutouts; otherwise the scene engine uses procedural 3D visuals.
 
-Build low-resolution preview scenes:
-```bash
-python scripts/builder.py --config config/episode_01.json --blender blender --preview
-python scripts/render.py --chapter 01 --blender blender --preview
-```
-
-Render all chapters (each chapter can be resumed independently):
-```bash
-for chapter in 01 02 03 04 05; do python scripts/render.py --chapter "$chapter" --blender blender; done
-```
-
-Assemble final MP4 after all 1,800 frames exist:
-```bash
-python scripts/assemble.py --config config/episode_01.json
-```
-
-## GitHub Actions
-Open **Actions → ColdFusion Documentary Engine → Run workflow**. Choose the config, preview mode and optional chapter ID. Preview artifacts are uploaded to the workflow run. A 1080p full render is CPU-intensive; render chapter-by-chapter and keep generated PNG/MP4 files out of Git history.
-
-## Scene templates
-`versus_stage`, `hardware_reveal`, `network_3d`, `line_chart_3d`, `bar_chart_3d`, `timeline_3d`.
-
-## 2.5D character workflow
-Put licensed transparent PNG cutouts in `assets/characters/` and reference them from a scene's `characters` array:
-```json
-{"file":"assets/characters/ceo_a.png","motion":"slide_left","location":[-2,0,1.5],"scale":[1.2,1.8,1]}
-```
-Supported presets: `slide_left`, `slide_right`, `zoom_in`. No human faces are sculpted procedurally. Optional pre-rigged GLB/FBX assets go in `assets/models/`.
-
-## Production integrity
-- The starter episode topic and narration remain placeholders until the user selects a story.
-- Verify dates, quotes, technical specifications and financial figures against reliable sources.
-- Use assets with licenses permitting YouTube use; preserve attribution where required.
-- GitHub-hosted runners are not assumed to have a GPU. Preview before full rendering.
+## Important limitations
+- The 70 worker repositories are **not created automatically**. They must exist before dispatch.
+- This master cannot install workflows or secrets in other repositories; complete the three setup steps first.
+- GitHub-hosted runners are not guaranteed to have a GPU. The worker workflow uses headless Blender with xvfb/Mesa software OpenGL.
+- GitHub account/org concurrency limits, Actions minutes, API rate limits and Release asset limits still apply. 70 repositories do not guarantee 70 simultaneous runners.
+- The narration file is currently a placeholder. Audio generation intentionally stops until a real 140–150-word script is added.
+- A PAT is never hardcoded; workflows access it only through `${{ secrets.GH_FARM_PAT }}`.
