@@ -18,8 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:
-      GH_TOKEN: ${{ secrets.GH_FARM_PAT }}
-      GH_FARM_PAT: ${{ secrets.GH_FARM_PAT }}
+      GH_TOKEN: \${{ secrets.GH_FARM_PAT }}
+      GH_FARM_PAT: \${{ secrets.GH_FARM_PAT }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -30,24 +30,28 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg zip
           python -m pip install edge-tts rembg pillow
-      - name: Validate episode and prepare voiceover, subtitles and assets
+      - name: Validate episode and prepare voiceover, subtitles and SFX
         run: |
-          python scripts/builder.py --config "config/${{ inputs.episode }}.json" --validate-only
+          python scripts/builder.py --config "config/\${{ inputs.episode }}.json" --validate-only
           python scripts/generate_audio.py --script "scripts/episodes/ep_01_script.md"
           python scripts/fetch_assets.py
       - name: Bundle audio and asset manifest
         run: |
           mkdir -p release_bundle
-          cp -a assets/audio/. release_bundle/
+          cp -a assets/audio release_bundle/
           cp assets/asset_manifest.json release_bundle/
           cd release_bundle && zip -qr ../audio_bundle.zip .
-      - name: Create or reuse GitHub Release
+      - name: Create or reuse release and remove stale chunks
         env:
-          GH_TOKEN: ${{ secrets.GH_FARM_PAT }}
+          GH_TOKEN: \${{ secrets.GH_FARM_PAT }}
         run: |
-          gh release view "${{ inputs.release_tag }}" >/dev/null 2>&1 || gh release create "${{ inputs.release_tag }}" --title "Episode assets ${{ inputs.episode }}" --notes "Prepared render assets for ${{ inputs.episode }}."
-          gh release upload "${{ inputs.release_tag }}" audio_bundle.zip --clobber
+          TAG="\${{ inputs.release_tag }}"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Episode assets \${{ inputs.episode }}" --notes "Prepared render assets for \${{ inputs.episode }}."
+          for asset in $(gh release view "$TAG" --json assets -q '.assets[].name' | grep '^chunk_[0-9][0-9].zip$' || true); do
+            gh release delete-asset "$TAG" "$asset" --yes
+          done
+          gh release upload "$TAG" audio_bundle.zip --clobber
       - name: Dispatch 60 active workers
-        run: python scripts/dispatch_workers.py --episode "${{ inputs.episode }}" --release-tag "${{ inputs.release_tag }}"
+        run: python scripts/dispatch_workers.py --episode "\${{ inputs.episode }}" --release-tag "\${{ inputs.release_tag }}"
       - name: Monitor workers and dispatch failover
-        run: python scripts/monitor_and_failover.py --release-tag "${{ inputs.release_tag }}" --timeout-minutes 90 --poll-seconds 60
+        run: python scripts/monitor_and_failover.py --release-tag "\${{ inputs.release_tag }}" --timeout-minutes 90 --poll-seconds 60
