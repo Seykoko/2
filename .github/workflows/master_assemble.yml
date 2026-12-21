@@ -1,0 +1,55 @@
+name: Master Assemble — Verify 1,800 Frames and Publish MP4
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Render release tag
+        required: true
+        default: ep01-assets
+  repository_dispatch:
+    types: [assemble-episode]
+permissions:
+  contents: write
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      GH_TOKEN: ${{ secrets.GH_FARM_PAT }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Resolve release tag and download all chunks
+        id: release
+        shell: bash
+        run: |
+          TAG="${{ github.event.client_payload.release_tag || inputs.release_tag }}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          gh release download "$TAG" --dir chunks --pattern 'chunk_*.zip'
+          gh release download "$TAG" --dir assets/audio --pattern 'audio_bundle.zip' || true
+          if [ -f assets/audio/audio_bundle.zip ]; then unzip -o assets/audio/audio_bundle.zip -d assets; fi
+      - name: Extract chunks and verify exact frame coverage
+        run: |
+          mkdir -p output/frames
+          for i in $(seq -w 1 60); do
+            ZIP="chunks/chunk_${i}.zip"
+            test -s "$ZIP" || { echo "Missing $ZIP"; exit 1; }
+            unzip -oq "$ZIP" -d output/frames
+          done
+          COUNT=$(find output/frames -maxdepth 1 -name 'frame_*.png' | wc -l)
+          test "$COUNT" -eq 1800 || { echo "Expected 1800 frames; got $COUNT"; exit 1; }
+          for i in $(seq 1 1800); do test -s "output/frames/frame_$(printf '%06d' "$i").png" || exit 1; done
+      - name: Assemble H.264 MP4 with FFmpeg
+        run: |
+          python scripts/assemble.py --config config/episode_01.json
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate,pix_fmt -of default=nw=1 output/episode_01.mp4
+          test -s output/episode_01.mp4
+      - name: Upload MP4 to GitHub Release
+        run: gh release upload "${{ steps.release.outputs.tag }}" output/episode_01.mp4 --clobber
+      - uses: actions/upload-artifact@v4
+        with:
+          name: episode-01-final-mp4
+          path: output/episode_01.mp4
+          retention-days: 30
