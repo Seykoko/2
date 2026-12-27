@@ -31,7 +31,7 @@ def gradient():
     return im
 
 def glow_layer(im, xy, radius, color, blur=75):
-    layer=Image.new("RGBA, (W,H), (0,0,0,0)")
+    layer=Image.new("RGBA", (W,H), (0,0,0,0))
     d=ImageDraw.Draw(layer)
     x,y=xy
     d.ellipse((x-radius,y-radius,x+radius,y+radius), fill=(*color,110))
