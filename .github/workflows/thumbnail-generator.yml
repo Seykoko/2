@@ -1,0 +1,41 @@
+name: Generate YouTube Thumbnail
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "thumbnail_generator/**"
+      - ".github/workflows/thumbnail-generator.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: python -m pip install -r thumbnail_generator/requirements.txt
+      - name: Generate thumbnail
+        run: python thumbnail_generator/generate.py --input thumbnail_generator/input.json --output thumbnail.png
+      - name: Verify output
+        run: |
+          python - <<'PY'
+          from PIL import Image
+          im = Image.open("thumbnail.png")
+          assert im.size == (1280, 720), im.size
+          assert im.format == "PNG", im.format
+          print("PASS:", im.size, im.format)
+          PY
+      - name: Upload PNG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: youtube-thumbnail
+          path: thumbnail.png
+          if-no-files-found: error
