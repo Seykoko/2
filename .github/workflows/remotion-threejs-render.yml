@@ -1,0 +1,41 @@
+name: Remotion + Three.js Render
+
+on:
+  workflow_dispatch:
+    inputs:
+      output_name:
+        description: Output MP4 filename (without extension)
+        required: true
+        default: threejs-video
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: remotion-threejs
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: remotion-threejs/package.json
+      - name: Install dependencies
+        run: npm install
+      - name: Render 73-second 1080p video
+        run: npx remotion render src/index.ts ThreeDemo "out/${{ inputs.output_name }}.mp4" --codec=h264
+      - name: Upload MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.output_name }}
+          path: remotion-threejs/out/${{ inputs.output_name }}.mp4
+          if-no-files-found: error
+          retention-days: 14
