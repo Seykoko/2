@@ -1,0 +1,24 @@
+{
+  "name": "remotion-threejs-video",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts ThreeDemo out/three-demo.mp4"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.552",
+    "@remotion/three": "4.0.552",
+    "@react-three/fiber": "9.4.0",
+    "react": "19.1.1",
+    "react-dom": "19.1.1",
+    "remotion": "4.0.552",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "@types/react": "19.1.12",
+    "@types/react-dom": "19.1.9",
+    "@types/three": "0.180.0",
+    "typescript": "5.9.2"
+  }
+}
