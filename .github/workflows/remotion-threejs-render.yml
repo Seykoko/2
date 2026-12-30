@@ -1,4 +1,4 @@
-name: Remotion + Three.js + TTS Render
+name: Remotion + Three.js + Google Cloud TTS Render
 
 on:
   workflow_dispatch:
@@ -9,13 +9,13 @@ on:
         default: threejs-video
         type: string
       narration_text:
-        description: Text to speak (French voice by default)
+        description: English narration text to speak
         required: true
         type: string
       tts_voice:
-        description: Edge TTS voice (e.g. fr-FR-DeniseNeural, en-US-JennyNeural)
+        description: Google Cloud TTS English voice
         required: true
-        default: fr-FR-DeniseNeural
+        default: en-US-Neural2-F
         type: string
 
 permissions:
@@ -38,13 +38,14 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install TTS dependency
+      - name: Install Google Cloud TTS dependency
         run: python -m pip install -r requirements-tts.txt
-      - name: Generate narration audio
+      - name: Generate English narration with Google Cloud TTS
         working-directory: remotion-threejs
         env:
           NARRATION_TEXT: ${{ inputs.narration_text }}
           TTS_VOICE: ${{ inputs.tts_voice }}
+          GCP_TTS_CREDENTIALS: ${{ secrets.GCP_TTS_CREDENTIALS }}
         run: python ../scripts/generate_tts.py
       - name: Install Remotion dependencies
         working-directory: remotion-threejs
